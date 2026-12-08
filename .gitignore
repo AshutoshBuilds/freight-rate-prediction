@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+artifacts/model.pkl
+# provided assessment data is not redistributed; copy it into data/
+data/train_test.csv
+data/validation.csv
+data/validation_predictions_template.csv
