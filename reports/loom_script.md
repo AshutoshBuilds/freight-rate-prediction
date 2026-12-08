@@ -1,0 +1,7 @@
+# Loom talking points (2–3 min, camera on)
+
+1. **Data findings (30s):** 48k loads Jan–Oct for training, 12k Nov–Dec to predict, so it's a forecasting problem. Rate scales with distance^0.87, reefer is about +12% and flatbed about +8% over dry van, and heavier loads pay more. After those, prices trend up about 0.02% a day and ramp about +4% in the last 3 weeks of each quarter. market_index has a weekly cycle.
+2. **Data quality (30s):** About 1.4% of labels are off by 2–12×, which looks like entry errors, so a robust baseline flags them and they're dropped from training. Negative weights are sign errors, so I take the absolute value. Missing weights get the equipment median, and missing market_index gets the same day's median. 8 validation cities are unseen, so the model uses coordinates instead of city names.
+3. **Model (30s):** Log target. A linear backbone carries the trend, quarter-end, market and weekday effects, because trees can't extrapolate into Nov–Dec. LightGBM on the residuals picks up non-linear lane, distance and weight effects.
+4. **Validation (30s):** Rolling-origin splits: Jan–Jun → Jul–Aug and Jan–Aug → Sep–Oct, with everything fitted inside each fold. Result: 1.54% and 1.55% MAPE vs about 8% for the baseline and about 3% for plain LightGBM, plus 1.75% on unseen cities.
+5. **Code walkthrough (30s):** `data.py` (Cleaner, outlier flag), `features.py` (calendar features), `models.py` (HybridModel, RatePipeline), `scripts/validate.py`, then the December chart from `score.py`.
